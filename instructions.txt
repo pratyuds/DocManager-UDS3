@@ -1,0 +1,48 @@
+git clone https://github.com/pratyuds/DocManager-UDS3.git
+
+cd DocManager (change accordingly)
+
+------------------- PATH -1 ---------------
+
+uv init --python 3.14.3
+
+uv sync --python 3.14.3 --no-install-project
+
+.venv\Scripts\activate
+
+uv add "streamlit==1.55.0"
+
+uv add "pandas==2.3.3"
+
+uv add --no-cache "PyMupdf==1.27.2.2"
+
+uv add "pillow==12.1.1"
+
+uv add "python-dotenv==1.2.2"
+
+---------------- PATH -2 -------------------------
+
+uv pin python 3.14.3
+
+uv init
+
+uv sync
+
+uv add -r requirements.txt
+
+---------------- PATH -3 -------------------------
+
+uv venv --python 3.14.3 .venv
+
+.venv\Scripts\activate
+
+uv pip install -r requirements.txt
+
+################################################
+
+
+git init
+git add . && git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/pratyuds/DocManager-UDS3.git
+git push -u origin main
