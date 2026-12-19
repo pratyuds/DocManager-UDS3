@@ -14,6 +14,8 @@ sys.path.append(BASE_DIR)
 from db.database import init_db
 
 from core.services import DocumentService
+from core.analytics import AnalyticsService
+
 
 if "search_result" not in st.session_state:
     st.session_state.search_result = []
@@ -25,6 +27,8 @@ if "reader_mode" not in st.session_state:
     st.session_state.reader_mode = False
 
 service = DocumentService()
+
+analytics = AnalyticsService()
 
 st.set_page_config(page_title="DocManager", layout="wide")
 
@@ -45,6 +49,7 @@ with tabs[0]:
     lecture_date = st.date_input("Lecture date (optional)", value=None)
 
     if st.button("Upload"):
+        analytics.record_app_visit("upload_click")
         # logic for upload
         if uploaded_file:
             service.upload_document(uploaded_file, tags, description, lecture_date)
@@ -62,6 +67,7 @@ with tabs[1]:
         search_date = st.date_input("Search by Date", value=None)
 
     if st.button("Search"):
+        analytics.record_app_visit("search_click")
         # logic to search documents
         st.session_state.search_result = service.search_document(
             tag = search_tag if search_tag else None,
@@ -92,13 +98,15 @@ with tabs[1]:
                     st.write(f"Lecture Date : {doc.lecture_date}")
 
                     if st.button("Open", key=f"open_{doc.id}"):
+                        analytics.record_app_visit("open_document")
                         # which file to open <- session
                         st.session_state.selected_doc = doc
                         # current_page <- session
+                        st.session_state.current_page = 0
                         # reader_mode = True
                         st.session_state.reader_mode =True
                         st.rerun()
-                        pass
+                        
 
     if st.session_state.reader_mode and st.session_state.selected_doc:
         st.write("Reader Mode Active")
@@ -113,11 +121,53 @@ with tabs[1]:
         st.write("Image dir : ", image_dir)
         st.write("Files : ", os.listdir(image_dir) if os.path.exists(image_dir) else "NOT FOUND")
         
+        if not os.path.exists(image_dir):
+            st.error("Images not found. PDF conversion failed.")
 
+        else:
+            images = sorted(os.listdir(image_dir))
 
-        
+        total_pages = doc.total_pages
+        current_page = st.session_state.current_page
+
+        col1, col2, col3 = st.columns([1, 2, 1])
+
+        with col1:
+            if st.button("==Previous") and current_page > 0:
+                analytics.record_app_visit("prev_page")
+                st.session_state.current_page -= 1
+                st.rerun()
+
+        with col3:
+            if st.button("Next==") and current_page < total_pages - 1:
+                analytics.record_app_visit("next_page")
+                st.session_state.current_page += 1
+                st.rerun()
+
+        img_path = os.path.join(image_dir, images[st.session_state.current_page])
+        st.image(img_path, width="stretch")
+
+        if st.button("Close Reader"):
+            analytics.record_app_visit("close_reader")
+            st.session_state.reader_mode = False
+            st.rerun()
+
 
 
 with tabs[2]:
+    
     # logic for analytics
-    pass
+    st.header("Analytics")
+
+    st.subheader("App Usage")
+
+    app_data = analytics.get_app_visits()
+
+    import pandas as pd
+    df = pd.DataFrame(app_data, columns = ["Event", "Count"])
+
+    if df.empty:
+        st.info("No anaytics data yet. Perform some actions to see insights.")
+
+    else:
+        st.bar_chart(df.set_index("Event")) 

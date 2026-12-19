@@ -1,0 +1,48 @@
+from datetime import datetime
+from db.database import get_connection
+
+class AnalyticsService:
+
+    def record_app_visit(self, event_type):
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+        INSERT INTO app_visits (event_type, timestamp)
+        values (?, ?)
+        """, (event_type, datetime.now().isoformat()))
+
+        conn.commit()
+        conn.close()
+
+    def get_app_visits(self):
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT event_type, COUNT(*)
+            FROM app_visits
+            GROUP BY event_type
+        """)
+        data = cursor.fetchall()
+        conn.close()
+
+        return data
+
+    def page_visit(self, document_id, page_number):
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO page_visits (document_id, page_number, timestamp)
+            values ( ?, ?, ?)
+            """, (document_id, page_number, datetime.now().isoformat())
+
+            conn.commit()
+            conn.close()
+            
+ """)
+
+
+
+        

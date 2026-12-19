@@ -26,6 +26,14 @@ def init_db():
                 )
             """
     )
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS app_visits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_type TEXT,
+        timestamp TEXT
+        )
+     """)
     conn.commit()
     conn.close()
 
