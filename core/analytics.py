@@ -37,11 +37,12 @@ class AnalyticsService:
             INSERT INTO page_visits (document_id, page_number, timestamp)
             values ( ?, ?, ?)
             """, (document_id, page_number, datetime.now().isoformat())
+        )
+        conn.commit()
+        conn.close()
 
-            conn.commit()
-            conn.close()
-            
- """)
+
+
 
 
 
