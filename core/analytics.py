@@ -29,7 +29,7 @@ class AnalyticsService:
 
         return data
 
-    def page_visit(self, document_id, page_number):
+    def record_page_visit(self, document_id, page_number):
         conn = get_connection()
         cursor = conn.cursor()
 
@@ -41,9 +41,30 @@ class AnalyticsService:
         conn.commit()
         conn.close()
 
+    def get_unique_pages_viewed(self, document_id):
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+         SELECT COUNT(DISTINCT page_number)
+          FROM page_visits
+           WHERE document_id = ?
+             """, (document_id,))
+
+        result = cursor.fetchone()[0]
+        conn.close()
+
+        return result if result else 0
 
 
+    def reset_analytics(self):
+        conn = get_connection()
+        cursor = conn.cursor()
 
+        cursor.execute("DELETE FROM page_visits")
+        cursor.execute("DELETE FROM app_visits")
 
+        conn.commit()
+        conn.close()
 
         
